@@ -11,6 +11,15 @@ A production-grade single-page React application for HR screening. It parses job
 - Audit trail for overrides, plus JSON/PDF/HTML exports
 - Disclosure and security mitigations visible in-app (Docs route)
 
+## Screenshots
+
+Add screenshots in the root folder and reference them here.
+
+- Landing page: `screenshot-initial.png`
+- JD upload: `screenshot-expanded.png`
+- Shortlist table: `screenshot-after-tab.png`
+- Report export: `screenshot-after-scroll.png`
+
 ## Core Flow
 
 1. **JD Upload**: paste text or upload PDF/DOCX/TXT; parse into structured requirements
@@ -55,6 +64,16 @@ npm install
 ```bash
 npm run dev
 ```
+
+## Quick Demo Checklist
+
+1. Open the app at `http://localhost:5173`.
+2. Use Settings to paste your Gemini API key.
+3. Step 1: paste a JD or upload a PDF/DOCX and parse it.
+4. Step 2: upload 2-3 resumes (PDF/DOCX) and paste one LinkedIn profile.
+5. Step 3: run processing and confirm the live agent log streams.
+6. Step 4: expand a candidate, apply one override, and confirm the audit log.
+7. Step 5: export PDF/JSON/HTML and verify files download.
 
 Frontend only:
 

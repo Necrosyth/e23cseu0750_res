@@ -1,8 +1,14 @@
+import { Button } from '@/components/ui/button';
+import { exportReadmePDF } from '@/utils/exportReadmePDF';
+
 const Docs = () => {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-12 px-4">
       <div className="max-w-4xl mx-auto bg-slate-900 border border-slate-800 rounded-xl p-8">
-        <h1 className="text-3xl font-bold mb-6">Mandatory Disclosure</h1>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+          <h1 className="text-3xl font-bold">Mandatory Disclosure</h1>
+          <Button variant="outline" onClick={exportReadmePDF}>Export README PDF</Button>
+        </div>
         <div className="space-y-3 text-sm leading-6">
           <p><strong>Model:</strong> gemini-2.5-flash-lite (Google Generative AI)</p>
           <p><strong>Agent Framework:</strong> Custom multi-agent JS pipeline</p>

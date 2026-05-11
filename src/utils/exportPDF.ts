@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { calcWeightedTotal } from '@/constants/rubric';
+import { calcWeightedTotal, RUBRIC } from '@/constants/rubric';
 import type { Candidate, ReportData } from '@/types/Screening';
 
 const getCandidateName = (candidate: Candidate, index: number) =>
@@ -158,6 +158,29 @@ export const exportPDF = (data: ReportData) => {
     'Disclaimer: AI-assisted screening. Final hiring decisions must be made by qualified HR personnel.',
     margin,
     240,
+    { maxWidth: pageWidth - margin * 2 }
+  );
+
+  doc.addPage();
+  doc.setFontSize(16);
+  doc.text('Scoring Rubric (Mandatory Output Format)', margin, 60);
+  autoTable(doc, {
+    startY: 85,
+    head: [['Dimension', 'Weight', '0 - Poor', '5 - Average', '10 - Excellent']],
+    body: RUBRIC.map((dim) => [
+      dim.label,
+      dim.weightLabel,
+      dim.descriptors[0] || '',
+      dim.descriptors[5] || '',
+      dim.descriptors[10] || ''
+    ])
+  });
+  const rubricNoteY = (doc as any).lastAutoTable?.finalY ? (doc as any).lastAutoTable.finalY + 20 : 260;
+  doc.setFontSize(11);
+  doc.text(
+    'The agent must print dimension-level scores, the weighted total, and a one-line justification per dimension.',
+    margin,
+    rubricNoteY,
     { maxWidth: pageWidth - margin * 2 }
   );
 
