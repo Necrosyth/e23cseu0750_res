@@ -1,42 +1,50 @@
-# Resume Match Analyzer
+# HR Resume & LinkedIn Shortlisting Agent
 
-A web application for analyzing resumes against job requirements using the Gemini API, with MongoDB persistence for storing analyses.
+A production-grade single-page React application for HR screening. It parses job descriptions, ingests resumes/LinkedIn profiles, scores candidates with Gemini 2.5 Flash Lite, supports HR overrides, and exports ranked reports. Core screening runs entirely in the browser; the existing backend remains for authentication, saved resume history, and job scraping.
 
-## Features
+## Highlights
 
-- Resume analysis with Gemini AI
-- User authentication (signup/login) using JWT
-- Resume history with MongoDB persistence
-- View, edit, and delete saved resume analyses
-- Real-time saving of changes
+- End-to-end pipeline: JD parsing → profile parsing → semantic scoring → ranked shortlist → HR override → export
+- Runs fully in-browser for screening (no server required for the pipeline)
+- Gemini 2.5 Flash Lite via `@google/generative-ai`
+- PDF/DOCX/JSON/TXT ingestion with OCR-aware PDF parsing
+- Audit trail for overrides, plus JSON/PDF/HTML exports
+- Disclosure and security mitigations visible in-app (Docs route)
+
+## Core Flow
+
+1. **JD Upload**: paste text or upload PDF/DOCX/TXT; parse into structured requirements
+2. **Candidate Ingestion**: upload resumes or paste LinkedIn JSON/text (max 20)
+3. **Processing**: profile parser + scoring agent + report summary with streaming log
+4. **Shortlist**: ranked table, filters, and per-dimension override modal
+5. **Report**: export PDF, JSON, or HTML with overrides and methodology
+
+## Security & Compliance
+
+- API key stored only in `sessionStorage` (never persisted in `localStorage`)
+- Prompt injection mitigation via sanitizer wrappers
+- Output validation on scoring payloads
+- File type and size validation before parsing
+- Human override logging with timestamps
+- Privacy notice banner on first load and clear-all-data action
 
 ## Tech Stack
 
 - **Frontend**: React, TypeScript, Vite, TailwindCSS, shadcn/ui
-- **Backend**: Node.js, Express, TypeScript
-- **Database**: MongoDB with Mongoose ODM
-- **Authentication**: JWT with HTTP-only cookies
+- **AI**: Gemini 2.5 Flash Lite (`@google/generative-ai`)
+- **Parsing**: `pdfjs-dist` + OCR utilities, `mammoth` for DOCX
+- **Charts**: Recharts
+- **Export**: `jspdf`, `jspdf-autotable`, JSON/HTML download helpers
+- **Backend (optional)**: Node.js, Express, MongoDB, JWT cookies
 
 ## Getting Started
 
 ### Prerequisites
 
 - Node.js 16+ and npm
-- MongoDB (local instance or MongoDB Atlas)
-
-### Environment Variables
-
-Create a `.env` file in the root directory with:
-
-```
-MONGO_URI=mongodb://localhost:27017/resume_match_analyzer
-JWT_SECRET=changeThisToSecureSecretInProduction
-```
+- MongoDB (only if using auth/history API)
 
 ### Installation
-
-1. Clone the repository
-2. Install dependencies:
 
 ```bash
 npm install
@@ -44,239 +52,94 @@ npm install
 
 ### Development
 
-To run both the frontend and backend concurrently:
-
 ```bash
 npm run dev
 ```
 
-To run frontend or backend separately:
+Frontend only:
 
 ```bash
 npm run dev:frontend
+```
+
+Backend only (optional):
+
+```bash
 npm run dev:backend
 ```
 
-## API Endpoints
+### Gemini API Key
+
+The app expects a Gemini API key entered via the Settings modal in the UI. The key is stored only in the current browser session. Optional fallback:
+
+```
+VITE_GEMINI_API_KEY=your_api_key_here
+```
+
+## Environment Variables (Backend)
+
+```
+MONGO_URI=mongodb://localhost:27017/resume_match_analyzer
+JWT_SECRET=changeThisToSecureSecretInProduction
+```
+
+## API Endpoints (Optional Backend)
 
 ### Authentication
 
-- `POST /api/auth/signup` - Create a new user
-- `POST /api/auth/login` - Login a user
-- `POST /api/auth/logout` - Logout a user
-- `GET /api/auth/me` - Get the current user
+- `POST /api/auth/signup`
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+- `GET /api/auth/me`
 
 ### Resumes
 
-- `POST /api/resumes` - Create a new resume
-- `GET /api/resumes` - Get all resumes for the current user
-- `GET /api/resumes/:id` - Get a specific resume
-- `PATCH /api/resumes/:id` - Update a resume
-- `DELETE /api/resumes/:id` - Delete a resume
+- `POST /api/resumes`
+- `GET /api/resumes`
+- `GET /api/resumes/:id`
+- `PATCH /api/resumes/:id`
+- `DELETE /api/resumes/:id`
 
 ## Project Structure
 
 ```
-Resume-Match-Analyzer/
-├── src/
-│   ├── components/       # UI components
-│   │   ├── auth/         # Authentication components
-│   │   ├── history/      # Resume history components
-│   │   └── resume/       # Resume viewer components
-│   ├── contexts/         # React context providers
-│   ├── hooks/            # Custom React hooks
-│   ├── pages/            # Page components
-│   ├── server/           # Express backend
-│   │   ├── middleware/   # Express middleware
-│   │   ├── models/       # Mongoose models
-│   │   └── routes/       # API routes
-│   ├── services/         # Service functions
-│   └── types/            # TypeScript type definitions
-├── public/               # Static assets
-├── .env                  # Environment variables
-├── vite.config.ts        # Vite configuration
-└── package.json          # Project dependencies
+src/
+├── agents/               # Gemini prompt agents for JD, profile, scoring, report
+├── components/
+│   ├── layout/           # Sidebar + header
+│   ├── shared/           # ScoreCard, override modal, agent log
+│   ├── steps/            # Step1..Step5 flow
+│   └── ui/               # shadcn/ui components
+├── constants/            # Scoring rubric and weights
+├── contexts/             # Global screening state
+├── pages/                # Routes (Index hosts the screening flow)
+├── services/             # Existing auth/history services
+├── utils/                # PDF/DOCX/LinkedIn parsing + exports + sanitizer
+└── server/               # Optional Express API
 ```
 
-## License
+## Exports
 
-MIT
+- **PDF**: Cover, summary, ranked table, top 5 details, override audit, methodology
+- **JSON**: Metadata, JD requirements, candidates, overrides, security log
+- **HTML**: Lightweight report summary and table
 
-## What technologies are used for this project?
+## Notes & Insights
 
-This project is built with:
+- Scoring uses a 5-dimension rubric with weighted totals (Skills 30%, Experience 25%, Portfolio 20%, Education 15%, Communication 10%).
+- Overrides apply per-dimension and recalculate totals.
+- Candidate processing includes one retry per agent for robustness.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Puppeteer Job Scraping (Optional)
 
-## Gemini API Integration
-
-This project now includes integration with Google's Gemini API for advanced resume analysis. To use this feature:
-
-1. Get a Gemini API key from [Google AI Studio](https://ai.google.dev/)
-2. Add your API key to the `.env` file:
-   ```
-   VITE_GEMINI_API_KEY=your_api_key_here
-   ```
-3. If no API key is provided, the application will automatically fall back to the mock service.
-
-The Gemini integration uses improved prompt engineering with:
-- Clear system instructions
-- Structured format for inputs and outputs
-- Context-aware prompting with pre-extracted skills
-- Robust error handling and fallback mechanisms
-
-## OCR Functionality
-
-The resume analyzer now features advanced OCR (Optical Character Recognition) capabilities to accurately extract text from various file formats:
-
-### Features
-
-- **Image Processing**: Extract text from PNG, JPG, and other image formats using Tesseract.js
-- **PDF Processing**: Handle both regular and scanned PDFs using PDF.js with OCR fallback
-- **Progress Tracking**: Real-time feedback on OCR processing status
-- **Multi-format Support**: Process resume files regardless of format
-- **Job Type Customization**: Extract and analyze information tailored to different industries (tech, marketing, healthcare, finance)
-
-### Dependencies
-
-The OCR functionality uses the following libraries:
-- `tesseract.js` - For image and scanned document text extraction
-- `pdfjs-dist` - For PDF processing and rendering
-
-### Usage
-
-1. Simply upload any supported resume file (PDF, DOC, DOCX, JPG, PNG)
-2. Select the relevant job type
-3. The system will automatically detect the file type and apply the appropriate extraction method
-4. For scanned documents, OCR will be applied with progress updates displayed
-5. Extracted information is organized based on the selected job type
-
-## 🖨️ Reliable PDF Text Extraction
-
-The system now includes a powerful hybrid PDF text extraction engine that works reliably with both text-based and scanned PDFs:
-
-### Features
-
-- **Native PDF Text Extraction**: Fast extraction from text-based PDFs using PDF.js
-- **Automatic OCR Fallback**: Seamless fallback to OCR for scanned or image-based PDFs
-- **Page-by-Page Analysis**: Intelligently processes each page to determine extraction method
-- **Caching**: Results are cached in IndexedDB for improved performance
-- **Progress Reporting**: Real-time feedback on extraction progress
-- **Quality Indicators**: Identifies pages with potential OCR issues
-
-### Usage
-
-```ts
-import { usePdfText } from '@/hooks/usePdfText';
-
-// In your component
-const { status, data } = usePdfText(pdfFile);
-
-// Access extracted text with confidence
-if (status === 'done' && data) {
-  console.log('Extracted text:', data.text);
-  
-  // Check for pages that may have OCR quality issues
-  if (data.pageErrors.length > 0) {
-    console.log('Pages with potential OCR issues:', data.pageErrors);
-  }
-}
-```
-
-## 📊 ATS Scoring Engine
-
-The new ATS (Applicant Tracking System) scoring feature provides comprehensive resume evaluation:
-
-### Features
-
-- **Detailed Scoring**: Overall ATS compatibility score based on multiple factors
-- **Skills Matching**: Identifies matched and missing skills with smart fuzzy matching
-- **Format Analysis**: Evaluates resume formatting against ATS best practices
-- **Keyword Optimization**: Analyzes keyword density and relevance
-- **Improvement Suggestions**: Actionable feedback to improve ATS compatibility
-- **Visual Dashboard**: Intuitive visualization of scores and metrics
-
-### Usage
-
-```ts
-import { useResumeScore } from '@/hooks/useResumeScore';
-
-// In your component
-const { status, data } = useResumeScore({
-  resumeText: "Your resume text here...",
-  jobTitle: "Software Engineer",
-  requirements: ["JavaScript", "React", "Node.js"],
-  jobType: "tech"
-});
-
-// Access score data
-if (status === 'done' && data) {
-  console.log('Overall ATS score:', data.score);
-  console.log('Matched skills:', data.matchedSkills);
-  console.log('Missing skills:', data.missingSkills);
-  console.log('Improvement areas:', data.improvementAreas);
-}
-```
-
-The ResumeScoreCard component provides a ready-to-use UI for displaying ATS scores:
-
-```tsx
-import ResumeScoreCard from '@/components/ResumeScoreCard';
-
-// In your component
-return (
-  <ResumeScoreCard 
-    score={scoreData} 
-    onExport={() => handleExport()} 
-  />
-);
-```
-
-## 💻 Developer Notes
-
-### Dependencies
-
-To use these new features, add the following dependencies:
-
-```bash
-npm install tesseract.js@^5 pdfjs-dist@^4 idb-keyval
-```
-
-### Testing
-
-- The PDF extraction and ATS scoring engines include unit tests
-- Test mock data is available in `__tests__` directories
-- Test various PDF types including scanned documents
-- Ensure race conditions are handled properly
-
-## New Feature: Advanced Job Requirement Input
-
-The application now offers three different ways to input job requirements:
-
-### 1. Manual Input
-- Directly type in job requirements as before
-
-### 2. Document Upload
-- Upload a PDF, DOCX, or TXT file containing a job description
-- Gemini AI will analyze the document and extract key requirements
-
-### 3. Website Scraping
-- Provide a URL to a job listing (e.g., from naukri.com, LinkedIn, etc.)
-- Puppeteer will scrape the page content
-- Gemini AI will extract requirements from the scraped content
-
-### Running with Puppeteer Support
-
-To run the application with full Puppeteer support:
+To run the app with Puppeteer MCP server in parallel:
 
 ```bash
 npm run dev:all
 ```
 
-This will start the main application and the Puppeteer MCP server in parallel.
+For more details, see PUPPETEER_GUIDE.md.
 
-For more details on the Puppeteer integration, see [PUPPETEER_GUIDE.md](./PUPPETEER_GUIDE.md).
+## License
+
+MIT
