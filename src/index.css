@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: #4F8EF7;
+    --color-primary-light: #E3F2FD;
+    --color-primary-dark: #1E3A8A;
+    --color-background: #FAFBFC;
+    --color-surface: #FFFFFF;
+    --color-text-primary: #1F2937;
+    --color-text-secondary: #6B7280;
+    --color-border: #E5E7EB;
+    --color-success: #10B981;
+    --color-warning: #F59E0B;
+    --color-error: #EF4444;
+    --color-info: #3B82F6;
+    --gradient-primary: linear-gradient(135deg, #4F8EF7 0%, #3B82F6 100%);
+    --gradient-background: linear-gradient(135deg, #FAFBFC 0%, #F3F4F6 100%);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
+
+  .dark {
+    /* We'll keep the same values as light mode since we're creating a dark theme by default */
+    --background: 260 50% 5%;
+    --foreground: 210 40% 98%;
+    --card: 260 50% 7%;
+    --card-foreground: 210 40% 98%;
+    --popover: 260 50% 7%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 252 100% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217 76% 51%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 260 30% 15%;
+    --muted-foreground: 217 10% 75%;
+    --accent: 252 100% 67%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 260 30% 20%;
+    --input: 260 30% 20%;
+    --ring: 252 100% 67%;
+    --sidebar-background: 260 50% 7%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 252 100% 67%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 260 30% 15%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 260 30% 20%;
+    --sidebar-ring: 252 100% 67%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    background: var(--gradient-background);
+    color: var(--color-text-primary);
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+/* Custom styles for the resume analyzer */
+.drop-area {
+  @apply border-2 border-dashed border-gray-600 rounded-lg p-8 transition-all duration-200 ease-in-out bg-[#1a1432]/50 backdrop-blur-sm;
+}
+
+.drop-area.active {
+  @apply border-primary bg-primary/10;
+}
+
+.loading-spinner {
+  @apply animate-spin h-8 w-8 text-primary mx-auto;
+}
+
+.analysis-card {
+  @apply bg-card/80 backdrop-blur-sm shadow-md rounded-lg p-6 border border-border transition-all duration-300 hover:shadow-lg hover:shadow-primary/20;
+}
+
+.match-meter {
+  @apply h-4 rounded-full overflow-hidden bg-muted;
+}
+
+.match-fill {
+  @apply h-full rounded-full transition-all duration-1000 ease-out;
+}
+
+.gradient-text {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-indigo-400 to-blue-400;
+}
+
+.gradient-border {
+  @apply border border-transparent;
+  background: linear-gradient(#131129, #131129) padding-box,
+              linear-gradient(to right, #8B5CF6, #3B82F6) border-box;
+}
+
+.gradient-bg {
+  @apply bg-gradient-to-br from-[#1a1432] via-[#24105c] to-[#1e2e6c];
+  background: var(--gradient-background);
+}
+
+.card {
+  background: var(--color-surface);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-border);
+  padding: 2rem;
+  transition: box-shadow 0.2s;
+}
+.card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-primary {
+  background: var(--gradient-primary);
+  color: #fff;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s, background 0.2s;
+}
+.btn-primary:hover {
+  box-shadow: var(--shadow-md);
+  background: linear-gradient(135deg, #3B82F6 0%, #4F8EF7 100%);
+}
+
+.text-primary {
+  color: var(--color-primary);
+}
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.shadow-md {
+  box-shadow: var(--shadow-md);
+}
+.shadow-lg {
+  box-shadow: var(--shadow-lg);
+}
+
+.border {
+  border: 1px solid var(--color-border);
+}
+
+.bg-surface {
+  background: var(--color-surface);
+}
+.bg-primary-light {
+  background: var(--color-primary-light);
+}
+.bg-primary-dark {
+  background: var(--color-primary-dark);
+}
+

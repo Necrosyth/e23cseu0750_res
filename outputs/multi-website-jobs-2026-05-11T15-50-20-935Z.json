@@ -1,0 +1,29 @@
+{
+  "searchCriteria": {
+    "keyword": "software developer",
+    "location": "bangalore",
+    "totalJobs": 30
+  },
+  "allJobs": [],
+  "platformResults": {},
+  "summary": {
+    "totalPlatforms": 0,
+    "successfulPlatforms": 0,
+    "failedPlatforms": 4,
+    "totalJobsFound": 0,
+    "platformBreakdown": {},
+    "errors": {
+      "naukri": "Could not find Chrome (ver. 121.0.6167.85). This can occur if either\n 1. you did not perform an installation before running the script (e.g. `npx puppeteer browsers install chrome`) or\n 2. your cache path is incorrectly configured (which is: /home/necro/.cache/puppeteer).\nFor (2), check out our guide on configuring puppeteer at https://pptr.dev/guides/configuration.",
+      "indeed": "Could not find Chrome (ver. 121.0.6167.85). This can occur if either\n 1. you did not perform an installation before running the script (e.g. `npx puppeteer browsers install chrome`) or\n 2. your cache path is incorrectly configured (which is: /home/necro/.cache/puppeteer).\nFor (2), check out our guide on configuring puppeteer at https://pptr.dev/guides/configuration.",
+      "shine": "Could not find Chrome (ver. 121.0.6167.85). This can occur if either\n 1. you did not perform an installation before running the script (e.g. `npx puppeteer browsers install chrome`) or\n 2. your cache path is incorrectly configured (which is: /home/necro/.cache/puppeteer).\nFor (2), check out our guide on configuring puppeteer at https://pptr.dev/guides/configuration.",
+      "linkedin": "Could not find Chrome (ver. 121.0.6167.85). This can occur if either\n 1. you did not perform an installation before running the script (e.g. `npx puppeteer browsers install chrome`) or\n 2. your cache path is incorrectly configured (which is: /home/necro/.cache/puppeteer).\nFor (2), check out our guide on configuring puppeteer at https://pptr.dev/guides/configuration."
+    }
+  },
+  "analysis": null,
+  "timestamp": "2026-05-11T15:50:20.935Z",
+  "additionalAnalysis": {
+    "uniqueCompanies": [],
+    "topSkills": [],
+    "platformDistribution": {}
+  }
+}
